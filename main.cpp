@@ -140,9 +140,9 @@ int main(int argc, char* argv[]) {
     }
 
     if (method == "A" || method == "a") {
-        std::cout << student << '\n';
+        std::cout << student << " (Average)\n";
     } else {
         std::cout << student.name() << ' ' << student.surname() << ": "
-                  << std::fixed << std::setprecision(2) << student.finalMedian() << '\n';
+                  << std::fixed << std::setprecision(2) << student.finalMedian() << " (Median)\n";
     }
 }
