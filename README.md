@@ -12,7 +12,7 @@ middle sorted marks. With no homework, the homework component is zero.
 In the project directory, with GCC or MinGW installed:
 
 ```sh
-g++ -std=c++11 -Wall -Wextra -pedantic main.cpp Person.cpp -o grade_app
+g++ -std=c++11 -Wall -Wextra -pedantic main.cpp Person.cpp GradeFile.cpp -o grade_app
 ./grade_app
 ```
 
@@ -26,3 +26,20 @@ On Windows PowerShell, use `-o grade_app.exe` and run `.\grade_app.exe`.
   homework and exam marks so you can check the result.
 
 Marks must be integers from 1 to 10. Names are entered as single words.
+
+- Choose `3` to read `Students.txt` from the current directory and print
+  both grades to two decimals, sorted by surname and then first name. The
+  included names and marks are fictional. To select a different file, run
+  `./grade_app "path/to/other.txt"` and choose `3`.
+
+## File format
+
+Columns are whitespace-separated: first name, surname, any homework marks,
+then exam. An optional header starts with `FirstName LastName` and ends in
+`Exam` (or `Vardas Pavarde ... Egz.`). When a header is present, all rows must
+have the same number of columns as the header. Otherwise each row may have
+a different number of homework marks. Blank lines are ignored. A malformed
+record fails the file operation and identifies the line.
+
+This project implements the supplied Task 1 scope. Sorting uses C++ string
+order rather than language-specific collation.

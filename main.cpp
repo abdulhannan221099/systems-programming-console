@@ -1,5 +1,9 @@
+#include "GradeFile.h"
 #include "Person.h"
 
+#include <algorithm>
+#include <exception>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
@@ -35,12 +39,30 @@ bool readGeneratedStudent(Person& student) {
 }
 }
 
-int main() {
-    std::cout << "1. Manual entry\n2. Random marks\nChoose a mode:\n";
+int main(int argc, char* argv[]) {
+    std::cout << "1. Manual entry\n2. Random marks\n3. Read student file\nChoose a mode:\n";
     std::string mode;
-    if (!(std::cin >> mode) || (mode != "1" && mode != "2")) {
-        std::cerr << "Choose mode 1 or 2.\n";
+    if (!(std::cin >> mode) || (mode != "1" && mode != "2" && mode != "3")) {
+        std::cerr << "Choose mode 1, 2 or 3.\n";
         return 1;
+    }
+
+    if (mode == "3") {
+        const std::string path = argc > 1 ? argv[1] : "Students.txt";
+        std::ifstream input(path.c_str());
+        if (!input) {
+            std::cerr << "Could not open student file: " << path << '\n';
+            return 1;
+        }
+        try {
+            std::vector<Person> students = readStudents(input);
+            std::sort(students.begin(), students.end(), compareByName);
+            writeGradeTable(std::cout, students);
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
+            return 1;
+        }
+        return 0;
     }
 
     std::cout << "A. Average\nM. Median\nChoose a calculation:\n";
