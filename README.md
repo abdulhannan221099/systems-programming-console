@@ -36,7 +36,7 @@ Marks must be integers from 1 to 10. Names are entered as single words.
 
 Columns are whitespace-separated: first name, surname, any homework marks,
 then exam. An optional header starts with `FirstName LastName` and ends in
-`Exam` (or `Vardas Pavarde ... Egz.`). When a header is present, all rows must
+`Exam`; `Name Surname ... Exam` and `Vardas Pavarde ... Egz.` also work. When a header is present, all rows must
 have the same number of columns as the header. Otherwise each row may have
 a different number of homework marks. Blank lines are ignored. A malformed
 record fails the file operation and identifies the line.
@@ -91,7 +91,7 @@ Choose `vector`, `list` or `deque` and one of these strategies:
 
 The generated result files should be identical for both strategies. Native
 memory measurements use peak resident memory of the full process (not just
-the split), reported by GNU `time`; C++11 does not offer a portable API for it.
+the split), measured via Linux `wait4`; C++11 does not offer a portable API for it.
 
 Build with `make`, or with `cmake -S . -B build` then
 `cmake --build build --config Release`. A multi-configuration generator
