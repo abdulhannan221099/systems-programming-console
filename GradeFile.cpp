@@ -27,14 +27,13 @@ int parseMark(const std::string& field, std::size_t lineNumber) {
 }
 }
 
-std::vector<Person> readStudents(std::istream& in) {
-    std::vector<Person> students;
+StudentFileReader::StudentFileReader(std::istream& in)
+    : input_(in), lineNumber_(0), headerWidth_(0), firstRecord_(true) {}
+
+bool StudentFileReader::next(Person& student) {
     std::string line, field;
-    std::size_t lineNumber = 0;
-    std::size_t headerWidth = 0;
-    bool firstRecord = true;
-    while (std::getline(in, line)) {
-        ++lineNumber;
+    while (std::getline(input_, line)) {
+        ++lineNumber_;
         std::istringstream row(line);
         std::vector<std::string> fields;
         while (row >> field) {
@@ -43,25 +42,36 @@ std::vector<Person> readStudents(std::istream& in) {
         if (fields.empty()) {
             continue;
         }
-        if (firstRecord && isHeader(fields)) {
-            headerWidth = fields.size();
-            firstRecord = false;
+        if (firstRecord_ && isHeader(fields)) {
+            headerWidth_ = fields.size();
+            firstRecord_ = false;
             continue;
         }
-        firstRecord = false;
-        if (fields.size() < 3 || (headerWidth && fields.size() != headerWidth)) {
+        firstRecord_ = false;
+        if (fields.size() < 3 || (headerWidth_ && fields.size() != headerWidth_)) {
             throw std::runtime_error("Wrong number of fields on line " +
-                                     std::to_string(lineNumber) + ".");
+                                     std::to_string(lineNumber_) + ".");
         }
         std::vector<int> homework;
         for (std::size_t i = 2; i + 1 < fields.size(); ++i) {
-            homework.push_back(parseMark(fields[i], lineNumber));
+            homework.push_back(parseMark(fields[i], lineNumber_));
         }
-        const int exam = parseMark(fields.back(), lineNumber);
-        students.push_back(Person(fields[0], fields[1], homework, exam));
+        const int exam = parseMark(fields.back(), lineNumber_);
+        student = Person(fields[0], fields[1], homework, exam);
+        return true;
     }
-    if (!in.eof()) {
+    if (!input_.eof()) {
         throw std::runtime_error("The student file could not be read completely.");
+    }
+    return false;
+}
+
+std::vector<Person> readStudents(std::istream& in) {
+    std::vector<Person> students;
+    StudentFileReader reader(in);
+    Person student;
+    while (reader.next(student)) {
+        students.push_back(student);
     }
     if (students.empty()) {
         throw std::runtime_error("The student file contains no student records.");

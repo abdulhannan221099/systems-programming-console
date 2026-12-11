@@ -12,7 +12,7 @@ middle sorted marks. With no homework, the homework component is zero.
 In the project directory, with GCC or MinGW installed:
 
 ```sh
-g++ -std=c++11 -Wall -Wextra -pedantic main.cpp Person.cpp GradeFile.cpp -o grade_app
+g++ -std=c++11 -Wall -Wextra -pedantic main.cpp Person.cpp GradeFile.cpp Generation.cpp Benchmark.cpp -o grade_app
 ./grade_app
 ```
 
@@ -41,5 +41,28 @@ have the same number of columns as the header. Otherwise each row may have
 a different number of homework marks. Blank lines are ignored. A malformed
 record fails the file operation and identifies the line.
 
-This project implements the supplied Task 1 scope. Sorting uses C++ string
+Sorting uses C++ string
 order rather than language-specific collation.
+
+## Task 2: vector benchmark (v0.2)
+
+Compile with `-O2` for benchmarking. Create a dataset folder and a separate
+result folder before running these commands:
+
+```sh
+mkdir -p datasets results
+./grade_app generate datasets
+./grade_app benchmark vector datasets/Students_1000.txt results
+```
+
+Generation produces 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 records.
+Pass an optional row count to generate only one file. Records are fictional,
+with a fixed random seed and five homework marks per student.
+
+The benchmark measures read, sort, split, and write using a steady clock.
+The total covers those four phases, including opening and closing files but
+excluding cleanup after the run. The split uses the unrounded average-based
+final grade: strictly below 5 goes to `below5.txt`, and exactly 5 or higher
+goes to `atleast5.txt`. Results are sorted by surname and then first name.
+Each output includes both final grades. Rerunning in the same results folder
+overwrites these two files; keep input and results in separate folders.

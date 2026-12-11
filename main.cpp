@@ -1,3 +1,5 @@
+#include "Benchmark.h"
+#include "Generation.h"
 #include "GradeFile.h"
 #include "Person.h"
 
@@ -40,6 +42,34 @@ bool readGeneratedStudent(Person& student) {
 }
 
 int main(int argc, char* argv[]) {
+    try {
+        if (argc > 1 && std::string(argv[1]) == "generate") {
+            if (argc == 4) {
+                generateStudents(argv[2], parseDatasetSize(argv[3]));
+            } else if (argc == 3) {
+                const std::size_t sizes[] = {1000, 10000, 100000, 1000000, 10000000};
+                for (std::size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
+                    generateStudents(argv[2], sizes[i]);
+                }
+            } else {
+                std::cerr << "Usage: grade_app generate OUTPUT_DIR [ROWS]\n";
+                return 1;
+            }
+            return 0;
+        }
+        if (argc > 1 && std::string(argv[1]) == "benchmark") {
+            if (argc != 5) {
+                std::cerr << "Usage: grade_app benchmark vector INPUT_FILE OUTPUT_DIR\n";
+                return 1;
+            }
+            runBenchmark(argv[2], argv[3], argv[4]);
+            return 0;
+        }
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+
     std::cout << "1. Manual entry\n2. Random marks\n3. Read student file\nChoose a mode:\n";
     std::string mode;
     if (!(std::cin >> mode) || (mode != "1" && mode != "2" && mode != "3")) {
