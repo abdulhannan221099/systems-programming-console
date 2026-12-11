@@ -1,0 +1,5 @@
+Generated 1000 records: ../original-grade-task2-full/datasets/Students_1000.txt in 0.000434614 s
+Generated 10000 records: ../original-grade-task2-full/datasets/Students_10000.txt in 0.00333028 s
+Generated 100000 records: ../original-grade-task2-full/datasets/Students_100000.txt in 0.0302799 s
+Generated 1000000 records: ../original-grade-task2-full/datasets/Students_1000000.txt in 0.284821 s
+Generated 10000000 records: ../original-grade-task2-full/datasets/Students_10000000.txt in 2.78357 s

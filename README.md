@@ -96,3 +96,18 @@ the split), measured via Linux `wait4`; C++11 does not offer a portable API for 
 Build with `make`, or with `cmake -S . -B build` then
 `cmake --build build --config Release`. A multi-configuration generator
 such as Visual Studio places the executable in `build/Release/`.
+
+Use strategy `algorithm` with `list` to compare a `std::find_if` range
+transfer with the manual `retain` loop. See the [local benchmark results](benchmarks/README.md)
+for raw times, memory, test details, and the measured result. The manual
+list strategy was faster in the measured split.
+
+## Release rundown
+
+- Task 1: manual grades, average/median, random marks and file grade table
+  arrived in three separate commits.
+- `v0.2`: synthetic file generator, vector benchmark, output partitions,
+  phase timings and file error handling.
+- `v0.25`: adds list and deque benchmarks on identical inputs.
+- `v1.0`: adds both split strategies and the benchmark menu, compares the
+  list algorithm variant, and includes Make and CMake build definitions.
