@@ -19,6 +19,7 @@ public:
     const std::vector<int>& homework() const;
     int exam() const;
     double finalAverage() const;
+    double finalMedian() const;
 
     friend std::istream& operator>>(std::istream& in, Person& person);
     friend std::ostream& operator<<(std::ostream& out, const Person& person);

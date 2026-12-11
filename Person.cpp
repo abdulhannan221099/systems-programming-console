@@ -1,5 +1,6 @@
 #include "Person.h"
 
+#include <algorithm>
 #include <iomanip>
 #include <istream>
 #include <numeric>
@@ -7,14 +8,14 @@
 #include <sstream>
 
 namespace {
-bool readMark(std::istream& in, int& mark) {
+bool readMark(std::istream& in, int& mark, int minimum) {
     std::string token;
     if (!(in >> token)) {
         return false;
     }
     std::istringstream parser(token);
     char extra;
-    if (!(parser >> mark) || (parser >> extra) || mark < 1 || mark > 10) {
+    if (!(parser >> mark) || (parser >> extra) || mark < minimum || mark > 10) {
         in.setstate(std::ios::failbit);
         return false;
     }
@@ -60,13 +61,33 @@ double Person::finalAverage() const {
     return 0.4 * average + 0.6 * exam_;
 }
 
+double Person::finalMedian() const {
+    double median = 0.0;
+    if (!homework_.empty()) {
+        std::vector<int> sorted(homework_);
+        std::sort(sorted.begin(), sorted.end());
+        const std::size_t middle = sorted.size() / 2;
+        median = sorted[middle];
+        if (sorted.size() % 2 == 0) {
+            median = (sorted[middle - 1] + sorted[middle]) / 2.0;
+        }
+    }
+    return 0.4 * median + 0.6 * exam_;
+}
+
 std::istream& operator>>(std::istream& in, Person& person) {
     std::string name, surname;
-    std::vector<int> marks(3);
+    if (!(in >> name >> surname)) {
+        return in;
+    }
+
+    std::vector<int> marks;
+    int mark;
+    while (readMark(in, mark, 0) && mark != 0) {
+        marks.push_back(mark);
+    }
     int exam;
-    if ((in >> name >> surname) && readMark(in, marks[0])
-        && readMark(in, marks[1]) && readMark(in, marks[2])
-        && readMark(in, exam)) {
+    if (in && readMark(in, exam, 1)) {
         person = Person(name, surname, marks, exam);
     }
     return in;

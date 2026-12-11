@@ -1,13 +1,72 @@
 #include "Person.h"
 
+#include <iomanip>
 #include <iostream>
+#include <random>
+#include <string>
+#include <vector>
+
+namespace {
+bool readGeneratedStudent(Person& student) {
+    std::string name, surname, count;
+    std::cout << "Enter first name, surname and a homework count (1-100):\n";
+    if (!(std::cin >> name >> surname >> count) || count.empty() || count.size() > 3
+        || count.find_first_not_of("0123456789") != std::string::npos) {
+        return false;
+    }
+    const int size = std::stoi(count);
+    if (size < 1 || size > 100) {
+        return false;
+    }
+
+    std::random_device seed;
+    std::mt19937 engine(seed());
+    std::uniform_int_distribution<int> mark(1, 10);
+    std::vector<int> homework;
+    std::cout << "Generated homework:";
+    for (int i = 0; i < size; ++i) {
+        homework.push_back(mark(engine));
+        std::cout << ' ' << homework.back();
+    }
+    const int exam = mark(engine);
+    std::cout << "\nGenerated exam: " << exam << '\n';
+    student = Person(name, surname, homework, exam);
+    return true;
+}
+}
 
 int main() {
-    std::cout << "Enter first name, surname, three homework marks and an exam mark (1-10):\n";
-    Person student;
-    if (!(std::cin >> student)) {
-        std::cerr << "Invalid or incomplete student record.\n";
+    std::cout << "1. Manual entry\n2. Random marks\nChoose a mode:\n";
+    std::string mode;
+    if (!(std::cin >> mode) || (mode != "1" && mode != "2")) {
+        std::cerr << "Choose mode 1 or 2.\n";
         return 1;
     }
-    std::cout << student << '\n';
+
+    std::cout << "A. Average\nM. Median\nChoose a calculation:\n";
+    std::string method;
+    if (!(std::cin >> method)
+        || (method != "A" && method != "a" && method != "M" && method != "m")) {
+        std::cerr << "Choose A or M.\n";
+        return 1;
+    }
+
+    Person student;
+    if (mode == "1") {
+        std::cout << "Enter first name, surname, homework marks, 0, and the exam mark:\n";
+        if (!(std::cin >> student)) {
+            std::cerr << "Invalid or incomplete student record.\n";
+            return 1;
+        }
+    } else if (!readGeneratedStudent(student)) {
+        std::cerr << "Invalid student name or homework count.\n";
+        return 1;
+    }
+
+    if (method == "A" || method == "a") {
+        std::cout << student << '\n';
+    } else {
+        std::cout << student.name() << ' ' << student.surname() << ": "
+                  << std::fixed << std::setprecision(2) << student.finalMedian() << '\n';
+    }
 }
