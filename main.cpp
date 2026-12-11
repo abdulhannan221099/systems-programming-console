@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
         }
         if (argc > 1 && std::string(argv[1]) == "benchmark") {
             if (argc != 5) {
-                std::cerr << "Usage: grade_app benchmark vector INPUT_FILE OUTPUT_DIR\n";
+                std::cerr << "Usage: grade_app benchmark vector|list|deque INPUT_FILE OUTPUT_DIR\n";
                 return 1;
             }
             runBenchmark(argv[2], argv[3], argv[4]);

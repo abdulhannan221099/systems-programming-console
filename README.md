@@ -66,3 +66,12 @@ final grade: strictly below 5 goes to `below5.txt`, and exactly 5 or higher
 goes to `atleast5.txt`. Results are sorted by surname and then first name.
 Each output includes both final grades. Rerunning in the same results folder
 overwrites these two files; keep input and results in separate folders.
+
+## Task 2: container comparison (v0.25)
+
+`benchmark` also accepts `list` and `deque`. Run each container against the
+same input file, with a separate existing results folder for each run. Each
+uses the same parser, comparison rule, split criterion, and output format.
+Vector and deque use `std::sort`; list uses `std::list::sort`. Each split
+stores both groups in the container type being measured. The reported phases
+are wall-clock seconds and can vary with hardware, system load and file cache.
