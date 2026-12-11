@@ -11,6 +11,8 @@ bool isHeader(const std::vector<std::string>& fields) {
     return fields.size() >= 3 &&
            ((fields.front() == "FirstName" && fields[1] == "LastName" &&
              fields.back() == "Exam") ||
+            (fields.front() == "Name" && fields[1] == "Surname" &&
+             fields.back() == "Exam") ||
             (fields.front() == "Vardas" && fields[1] == "Pavarde" &&
              fields.back() == "Egz."));
 }
