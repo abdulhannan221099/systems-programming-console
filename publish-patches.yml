@@ -1,0 +1,46 @@
+name: Publish tested Console patches
+on:
+  push:
+    branches: [publish-console-patches]
+    paths: [.github/workflows/publish-patches.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify the patch bundle, fast-forward branches, and publish releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "abdulhannan221099/systems-programming-console"
+          tmp="$(mktemp -d)"
+          cd "$tmp"
+          gh api "repos/$GITHUB_REPOSITORY/contents/console-coursework-patches.bundle?ref=$GITHUB_SHA" --jq .content | base64 -d > patches.bundle
+          echo '01ff209b58f46a0902d0c8efc6ed961a2be44afa41ebfba3b974106580a89cf9  patches.bundle' | sha256sum -c
+          git clone --mirror ./patches.bundle restored.git
+          cd restored.git
+          git fsck --full
+          test "$(git rev-parse --short=7 refs/tags/v0.1.1)" = "8620c26"
+          test "$(git rev-parse --short=7 refs/tags/v0.2.1)" = "f2ea4d3"
+          test "$(git rev-parse --short=7 refs/tags/v0.25.1)" = "ffcc120"
+          test "$(git rev-parse --short=7 refs/tags/v1.0.1)" = "177dd32"
+          gh auth setup-git --hostname github.com
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          git push --atomic "$url" refs/tags/v1.0.1:refs/heads/main refs/tags/v0.1.1:refs/heads/v0.1 refs/tags/v0.1.1 refs/tags/v0.2.1 refs/tags/v0.25.1 refs/tags/v1.0.1
+          publish() {
+            local tag="$1" title="$2" notes="$3" latest="$4"
+            if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes "$notes" --latest="$latest"
+            fi
+          }
+          common='Independent, AI-assisted coursework rebuild. Existing commits and tags were preserved.'
+          publish v0.1.1 'v0.1.1 · Task 1 grade labels' "$common Adds Average and Median labels to the selected result; verified with hand-calculated sample grades." false
+          publish v0.2.1 'v0.2.1 · Task 2 vector patch' "$common Corrected successor to the v0.2 tag: accepts the course Name Surname ... Exam header and labels the selected calculation. Rechecked the parser and vector pass/fail output." false
+          publish v0.25.1 'v0.25.1 · Task 2 container patch' "$common Corrected successor to the v0.25 tag: adds the same header and grade-label fixes. Verified matching pass/fail outputs from vector, list and deque on the course-format sample." false
+          publish v1.0 'v1.0 · Task 3 benchmark comparison' "$common Documents measured before/after benchmarks, two split strategies, and Make/CMake builds. See v1.0.1 for labeled manual grades." false
+          publish v1.0.1 'v1.0.1 · Task 3 with labeled grades' "$common Adds clear Average and Median labels to v1.0. Verified file parsing, grade calculations and matching output across containers on the course-format sample." true
+          gh release list --repo "$GITHUB_REPOSITORY"
