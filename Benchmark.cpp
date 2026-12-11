@@ -85,6 +85,28 @@ void retainPassing(std::list<Person>& students, std::list<Person>& below) {
     }
 }
 
+bool isPassingGrade(const Person& student) {
+    return !isBelowPassingGrade(student);
+}
+
+template <class Container>
+void retainPassingWithAlgorithm(Container&, Container&) {
+    throw std::runtime_error("The algorithm variant is available only for list.");
+}
+
+void retainPassingWithAlgorithm(std::list<Person>& students, std::list<Person>& below) {
+    std::list<Person>::iterator first = students.begin();
+    while (first != students.end()) {
+        first = std::find_if(first, students.end(), isBelowPassingGrade);
+        if (first == students.end()) {
+            break;
+        }
+        const std::list<Person>::iterator last = std::find_if(first, students.end(), isPassingGrade);
+        below.splice(below.end(), students, first, last);
+        first = last;
+    }
+}
+
 template <class Container>
 void measure(const std::string& container, const std::string& inputPath,
              const std::string& outputDirectory, const std::string& strategy) {
@@ -118,6 +140,8 @@ void measure(const std::string& container, const std::string& inputPath,
                 copiedPassing.push_back(*student);
             }
         }
+    } else if (strategy == "algorithm") {
+        retainPassingWithAlgorithm(students, below);
     } else {
         retainPassing(students, below);
     }
@@ -140,8 +164,11 @@ void measure(const std::string& container, const std::string& inputPath,
 
 void runBenchmark(const std::string& container, const std::string& inputPath,
                   const std::string& outputDirectory, const std::string& strategy) {
-    if (strategy != "copy" && strategy != "retain") {
-        throw std::runtime_error("Choose benchmark strategy copy or retain.");
+    if (strategy != "copy" && strategy != "retain" && strategy != "algorithm") {
+        throw std::runtime_error("Choose benchmark strategy copy, retain or algorithm.");
+    }
+    if (strategy == "algorithm" && container != "list") {
+        throw std::runtime_error("The algorithm variant is available only for list.");
     }
     if (container == "vector") {
         measure<std::vector<Person> >(container, inputPath, outputDirectory, strategy);

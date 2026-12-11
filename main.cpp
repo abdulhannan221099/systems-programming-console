@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
         }
         if (argc > 1 && std::string(argv[1]) == "benchmark") {
             if (argc != 5 && argc != 6) {
-                std::cerr << "Usage: grade_app benchmark vector|list|deque INPUT_FILE OUTPUT_DIR [copy|retain]\n";
+                std::cerr << "Usage: grade_app benchmark vector|list|deque INPUT_FILE OUTPUT_DIR [copy|retain|algorithm]\n";
                 return 1;
             }
             runBenchmark(argv[2], argv[3], argv[4], argc == 6 ? argv[5] : "copy");
@@ -81,7 +81,7 @@ int main(int argc, char* argv[]) {
         std::string container, strategy, path, outputDirectory;
         std::cout << "Choose a container (vector, list, deque):\n";
         std::cin >> container;
-        std::cout << "Choose a strategy (copy, retain):\n";
+        std::cout << "Choose a strategy (copy, retain, or algorithm for list):\n";
         std::cin >> strategy;
         std::cin.ignore(10000, '\n');
         std::cout << "Enter the input file path:\n";
