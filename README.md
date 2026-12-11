@@ -43,3 +43,5 @@ record fails the file operation and identifies the line.
 
 This project implements the supplied Task 1 scope. Sorting uses C++ string
 order rather than language-specific collation.
+
+The optional English file header also accepts `Name Surname ... Exam`.
