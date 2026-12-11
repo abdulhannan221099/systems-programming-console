@@ -60,8 +60,34 @@ bool isBelowPassingGrade(const Person& student) {
 }
 
 template <class Container>
+void retainPassing(Container& students, Container& below) {
+    typename Container::iterator nextPassing = students.begin();
+    for (typename Container::iterator student = students.begin(); student != students.end(); ++student) {
+        if (isBelowPassingGrade(*student)) {
+            below.push_back(*student);
+        } else {
+            if (nextPassing != student) {
+                *nextPassing = *student;
+            }
+            ++nextPassing;
+        }
+    }
+    students.erase(nextPassing, students.end());
+}
+
+void retainPassing(std::list<Person>& students, std::list<Person>& below) {
+    std::list<Person>::iterator student = students.begin();
+    while (student != students.end()) {
+        std::list<Person>::iterator current = student++;
+        if (isBelowPassingGrade(*current)) {
+            below.splice(below.end(), students, current);
+        }
+    }
+}
+
+template <class Container>
 void measure(const std::string& container, const std::string& inputPath,
-             const std::string& outputDirectory) {
+             const std::string& outputDirectory, const std::string& strategy) {
     const Clock::time_point start = Clock::now();
     std::ifstream input(inputPath.c_str());
     if (!input) {
@@ -81,23 +107,29 @@ void measure(const std::string& container, const std::string& inputPath,
     sortStudents(students);
     const Clock::time_point sortEnd = Clock::now();
 
-    Container below, atLeast;
-    for (typename Container::const_iterator student = students.begin();
-         student != students.end(); ++student) {
-        if (isBelowPassingGrade(*student)) {
-            below.push_back(*student);
-        } else {
-            atLeast.push_back(*student);
+    const std::size_t rowCount = students.size();
+    Container below, copiedPassing;
+    if (strategy == "copy") {
+        for (typename Container::const_iterator student = students.begin();
+             student != students.end(); ++student) {
+            if (isBelowPassingGrade(*student)) {
+                below.push_back(*student);
+            } else {
+                copiedPassing.push_back(*student);
+            }
         }
+    } else {
+        retainPassing(students, below);
     }
     const Clock::time_point splitEnd = Clock::now();
+    const Container& passing = strategy == "copy" ? copiedPassing : students;
     writeResults(pathInDirectory(outputDirectory, "below5.txt"), below);
-    writeResults(pathInDirectory(outputDirectory, "atleast5.txt"), atLeast);
+    writeResults(pathInDirectory(outputDirectory, "atleast5.txt"), passing);
     const Clock::time_point writeEnd = Clock::now();
 
     std::cout << std::fixed << std::setprecision(6)
-              << "container=" << container << ",rows=" << students.size()
-              << ",below=" << below.size() << ",atleast=" << atLeast.size()
+              << "container=" << container << ",strategy=" << strategy << ",rows=" << rowCount
+              << ",below=" << below.size() << ",atleast=" << passing.size()
               << ",read_s=" << seconds(start, readEnd)
               << ",sort_s=" << seconds(readEnd, sortEnd)
               << ",split_s=" << seconds(sortEnd, splitEnd)
@@ -107,13 +139,16 @@ void measure(const std::string& container, const std::string& inputPath,
 }
 
 void runBenchmark(const std::string& container, const std::string& inputPath,
-                  const std::string& outputDirectory) {
+                  const std::string& outputDirectory, const std::string& strategy) {
+    if (strategy != "copy" && strategy != "retain") {
+        throw std::runtime_error("Choose benchmark strategy copy or retain.");
+    }
     if (container == "vector") {
-        measure<std::vector<Person> >(container, inputPath, outputDirectory);
+        measure<std::vector<Person> >(container, inputPath, outputDirectory, strategy);
     } else if (container == "list") {
-        measure<std::list<Person> >(container, inputPath, outputDirectory);
+        measure<std::list<Person> >(container, inputPath, outputDirectory, strategy);
     } else if (container == "deque") {
-        measure<std::deque<Person> >(container, inputPath, outputDirectory);
+        measure<std::deque<Person> >(container, inputPath, outputDirectory, strategy);
     } else {
         throw std::runtime_error("Choose benchmark container vector, list or deque.");
     }

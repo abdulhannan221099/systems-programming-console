@@ -1,3 +1,4 @@
 /grade_app
 /grade_app.exe
 *.o
+/build/

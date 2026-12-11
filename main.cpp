@@ -58,11 +58,11 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (argc > 1 && std::string(argv[1]) == "benchmark") {
-            if (argc != 5) {
-                std::cerr << "Usage: grade_app benchmark vector|list|deque INPUT_FILE OUTPUT_DIR\n";
+            if (argc != 5 && argc != 6) {
+                std::cerr << "Usage: grade_app benchmark vector|list|deque INPUT_FILE OUTPUT_DIR [copy|retain]\n";
                 return 1;
             }
-            runBenchmark(argv[2], argv[3], argv[4]);
+            runBenchmark(argv[2], argv[3], argv[4], argc == 6 ? argv[5] : "copy");
             return 0;
         }
     } catch (const std::exception& error) {
@@ -70,11 +70,35 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::cout << "1. Manual entry\n2. Random marks\n3. Read student file\nChoose a mode:\n";
+    std::cout << "1. Manual entry\n2. Random marks\n3. Read student file\n4. Benchmark containers\nChoose a mode:\n";
     std::string mode;
-    if (!(std::cin >> mode) || (mode != "1" && mode != "2" && mode != "3")) {
-        std::cerr << "Choose mode 1, 2 or 3.\n";
+    if (!(std::cin >> mode) || (mode != "1" && mode != "2" && mode != "3" && mode != "4")) {
+        std::cerr << "Choose mode 1, 2, 3 or 4.\n";
         return 1;
+    }
+
+    if (mode == "4") {
+        std::string container, strategy, path, outputDirectory;
+        std::cout << "Choose a container (vector, list, deque):\n";
+        std::cin >> container;
+        std::cout << "Choose a strategy (copy, retain):\n";
+        std::cin >> strategy;
+        std::cin.ignore(10000, '\n');
+        std::cout << "Enter the input file path:\n";
+        std::getline(std::cin, path);
+        std::cout << "Enter the existing output directory path:\n";
+        std::getline(std::cin, outputDirectory);
+        if (!std::cin || path.empty() || outputDirectory.empty()) {
+            std::cerr << "Enter both paths.\n";
+            return 1;
+        }
+        try {
+            runBenchmark(container, path, outputDirectory, strategy);
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
+            return 1;
+        }
+        return 0;
     }
 
     if (mode == "3") {

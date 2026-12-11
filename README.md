@@ -75,3 +75,24 @@ uses the same parser, comparison rule, split criterion, and output format.
 Vector and deque use `std::sort`; list uses `std::list::sort`. Each split
 stores both groups in the container type being measured. The reported phases
 are wall-clock seconds and can vary with hardware, system load and file cache.
+
+## Task 3: two split strategies
+
+Choose option `4` in the interactive menu or run
+`./grade_app benchmark list datasets/Students_1000.txt results retain`.
+Choose `vector`, `list` or `deque` and one of these strategies:
+
+- `copy` (default): keeps the original sorted container and copies each
+  record into one of two new containers.
+- `retain`: keeps passing records in the original container and uses only
+  one new container for students below 5. For vector and deque the original
+  is compacted in order then truncated. For list, a failed record's existing
+  node is transferred with `splice`, so no record copy is necessary.
+
+The generated result files should be identical for both strategies. Native
+memory measurements use peak resident memory of the full process (not just
+the split), reported by GNU `time`; C++11 does not offer a portable API for it.
+
+Build with `make`, or with `cmake -S . -B build` then
+`cmake --build build --config Release`. A multi-configuration generator
+such as Visual Studio places the executable in `build/Release/`.
